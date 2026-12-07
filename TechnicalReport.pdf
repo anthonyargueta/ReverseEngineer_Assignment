@@ -1,0 +1,50 @@
+# Mini MIPS Reverse Translator
+
+## Technical Report
+
+### 1. Program Architecture and Description
+
+The program named **reverse** reads hexadecimal machine-language instructions from **test.txt** and prints the corresponding Mini MIPS assembly mnemonic. It uses two structures required by the assignment: **Instructions** stores an instruction name, opcode, and function code; **RegTable** stores a register name and its numeric address. 
+
+The instruction table contains **add, addi, sub, lw, and sw**. The register table contains **$0, $t0, $t1, $t2, $s0, and $s1**.
+
+For each hexadecimal instruction, the program converts the value into an unsigned integer and extracts the different instruction fields using bit shifts and masks. The opcode is bits 31–26, `rs` is bits 25–21, `rt` is bits 20–16, `rd` is bits 15–11, the function code is bits 5–0, and the immediate is the lowest 16 bits. 
+
+For R-type instructions (**add** and **sub**), the opcode is 0 and the function code identifies the operation. For I-type instructions (**addi, lw, and sw**), the opcode identifies the operation and the lowest 16 bits contain the immediate value.
+
+The program searches the instruction table to find the correct instruction name and searches the register table to convert each register address into its register name. It then prints the decoded instruction in assembly format.
+
+### 2. Encoding Examples
+
+**Example 1: `0x01095020`** is an R-type instruction. Its opcode is **0** and its function code is **32 (0x20)**, which identifies **add**. The register fields identify `rd=$t2`, `rs=$t0`, and `rt=$t1`, so the assembly instruction is **add $t2, $t0, $t1**.
+
+**Example 2: `0x2008000a`** is an I-type instruction. Its opcode is **8**, which identifies **addi**. The fields identify `rt=$t0`, `rs=$0`, and immediate=10, so the result is **addi $t0, $0, 10**.
+
+**Example 3: `0xac0a0100`** has opcode **43**, which identifies **sw**. The source register is **$t2**, the base register is **$0**, and the offset is **256**. The result is **sw $t2, 256($0)**.
+
+### 3. Testing and Results
+
+The program was tested using both test cases provided in the assignment. The first test produced:
+
+`addi $t0, $0, 10`  
+`addi $t1, $0, 1`  
+`add $t2, $t0, $t1`  
+`sw $t2, 256($0)`
+
+The second test produced:
+
+`add $t0, $t0, $0`  
+`addi $t0, $t0, 5`  
+`sub $t1, $t0, $t1`  
+`lw $t0, 4($0)`  
+`sw $t1, 8($0)`
+
+Both tests produced the expected results and confirmed that all five required instructions were decoded correctly.
+
+### 4. Challenges and Limitations
+
+One challenge was correctly handling the immediate value in I-type instructions. Since the immediate is stored in the lowest 16 bits of the instruction, I had to make sure the program extracted the correct value before displaying it.
+
+The program is limited to the five instructions and six registers required for this assignment.
+
+Any instruction or register outside of those supported values cannot be translated by the program.
